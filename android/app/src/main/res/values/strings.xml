@@ -10,7 +10,9 @@
     <string name="tts_language_unsupported">Text-to-speech language not supported on this device</string>
     <string name="tts_error">Error while reading aloud</string>
     <string name="play">Play</string>
+    <string name="resume">Resume</string>
     <string name="stop">Stop</string>
+    <string name="paused">Paused</string>
     <string name="crash_title">Last crash — copy and send this</string>
     <string name="copy_crash">Copy</string>
     <string name="share_crash">Share</string>
