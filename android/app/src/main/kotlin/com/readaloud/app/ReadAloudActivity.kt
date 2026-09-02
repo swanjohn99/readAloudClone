@@ -211,6 +211,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val chunks = TtsTextChunker.chunk(text, maxLength)
         if (chunks.isEmpty()) return
 
+        isPaused = false
         speakGeneration += 1
         queuedChunks = chunks
         chunkIndex = 0
