@@ -272,18 +272,62 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         queuedChunks = emptyList()
         chunkIndex = 0
         isSpeaking = false
+        isPaused = false
         CrashReporter.breadcrumb(this, "speak.finish status=$status")
         CrashReporter.clearBreadcrumbs(this)
         if (isDestroyed || isFinishing) return
         binding.statusText.text = status
-        binding.playButton.isEnabled = binding.sharedText.text?.isNotBlank() == true
-        binding.stopButton.visibility = View.GONE
+        updatePlaybackControls()
     }
 
-    private fun stopSpeaking() {
+    private fun pausePlayback() {
         cancelNextChunk()
         textToSpeech?.stop()
-        finishPlayback(getString(R.string.stopped))
+        lastUtteranceId = null
+        isSpeaking = false
+        isPaused = hasActivePlayback()
+        CrashReporter.breadcrumb(this, "speak.pause index=$chunkIndex/${queuedChunks.size} paused=$isPaused")
+        if (isDestroyed || isFinishing) return
+        binding.statusText.text = if (isPaused) {
+            getString(R.string.paused)
+        } else {
+            getString(R.string.stopped)
+        }
+        updatePlaybackControls()
+    }
+
+    private fun clearPlayback() {
+        cancelNextChunk()
+        textToSpeech?.stop()
+        lastUtteranceId = null
+        queuedChunks = emptyList()
+        chunkIndex = 0
+        isSpeaking = false
+        isPaused = false
+    }
+
+    private fun hasActivePlayback(): Boolean =
+        queuedChunks.isNotEmpty() && chunkIndex < queuedChunks.size
+
+    private fun updatePlaybackControls() {
+        val hasText = binding.sharedText.text?.isNotBlank() == true
+        when {
+            isSpeaking -> {
+                binding.playButton.isEnabled = false
+                binding.playButton.contentDescription = getString(R.string.play)
+                binding.stopButton.visibility = View.VISIBLE
+            }
+            isPaused && hasActivePlayback() -> {
+                binding.playButton.isEnabled = true
+                binding.playButton.contentDescription = getString(R.string.resume)
+                binding.stopButton.visibility = View.GONE
+            }
+            else -> {
+                binding.playButton.isEnabled = hasText
+                binding.playButton.contentDescription = getString(R.string.play)
+                binding.stopButton.visibility = View.GONE
+            }
+        }
     }
 
     private fun showPendingCrashReport() {
