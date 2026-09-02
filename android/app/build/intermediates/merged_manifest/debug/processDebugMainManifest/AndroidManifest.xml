@@ -28,7 +28,7 @@
         <activity
             android:name="com.readaloud.app.ReadAloudActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.ReadAloud" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

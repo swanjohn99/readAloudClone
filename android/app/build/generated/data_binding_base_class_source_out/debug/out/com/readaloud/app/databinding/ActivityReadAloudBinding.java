@@ -50,9 +50,6 @@ public final class ActivityReadAloudBinding implements ViewBinding {
   public final TextView statusText;
 
   @NonNull
-  public final MaterialButton stopButton;
-
-  @NonNull
   public final ScrollView textScroll;
 
   private ActivityReadAloudBinding(@NonNull ConstraintLayout rootView,
@@ -60,8 +57,7 @@ public final class ActivityReadAloudBinding implements ViewBinding {
       @NonNull LinearLayout crashPanel, @NonNull TextView crashText,
       @NonNull MaterialButton dismissCrashButton, @NonNull MaterialButton playButton,
       @NonNull MaterialButton shareCrashButton, @NonNull TextView sharedText,
-      @NonNull TextView statusText, @NonNull MaterialButton stopButton,
-      @NonNull ScrollView textScroll) {
+      @NonNull TextView statusText, @NonNull ScrollView textScroll) {
     this.rootView = rootView;
     this.buttonRow = buttonRow;
     this.copyCrashButton = copyCrashButton;
@@ -72,7 +68,6 @@ public final class ActivityReadAloudBinding implements ViewBinding {
     this.shareCrashButton = shareCrashButton;
     this.sharedText = sharedText;
     this.statusText = statusText;
-    this.stopButton = stopButton;
     this.textScroll = textScroll;
   }
 
@@ -157,12 +152,6 @@ public final class ActivityReadAloudBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.stopButton;
-      MaterialButton stopButton = ViewBindings.findChildViewById(rootView, id);
-      if (stopButton == null) {
-        break missingId;
-      }
-
       id = R.id.textScroll;
       ScrollView textScroll = ViewBindings.findChildViewById(rootView, id);
       if (textScroll == null) {
@@ -171,7 +160,7 @@ public final class ActivityReadAloudBinding implements ViewBinding {
 
       return new ActivityReadAloudBinding((ConstraintLayout) rootView, buttonRow, copyCrashButton,
           crashPanel, crashText, dismissCrashButton, playButton, shareCrashButton, sharedText,
-          statusText, stopButton, textScroll);
+          statusText, textScroll);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

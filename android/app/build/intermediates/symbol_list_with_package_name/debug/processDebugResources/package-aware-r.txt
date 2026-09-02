@@ -3032,6 +3032,8 @@ drawable ic_mtrl_checked_circle
 drawable ic_mtrl_chip_checked_black
 drawable ic_mtrl_chip_checked_circle
 drawable ic_mtrl_chip_close_circle
+drawable ic_pause
+drawable ic_play
 drawable ic_search_black_24
 drawable indeterminate_static
 drawable m3_avd_hide_password
@@ -3546,7 +3548,6 @@ id staticLayout
 id staticPostLayout
 id statusText
 id stop
-id stopButton
 id stretch
 id submenuarrow
 id submit_area
@@ -3988,9 +3989,12 @@ string path_password_eye
 string path_password_eye_mask_strike_through
 string path_password_eye_mask_visible
 string path_password_strike_through
+string pause
+string paused
 string play
 string reading_aloud
 string ready_to_read
+string resume
 string search_menu_title
 string searchbar_scrolling_view_behavior
 string searchview_clear_text_content_description

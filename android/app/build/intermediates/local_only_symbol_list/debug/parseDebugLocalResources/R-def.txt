@@ -4,6 +4,8 @@ color on_primary
 color primary
 color primary_container
 drawable ic_launcher_foreground
+drawable ic_pause
+drawable ic_play
 id buttonRow
 id copyCrashButton
 id crashPanel
@@ -13,7 +15,6 @@ id playButton
 id shareCrashButton
 id sharedText
 id statusText
-id stopButton
 id textScroll
 layout activity_read_aloud
 mipmap ic_launcher
@@ -25,9 +26,12 @@ string crash_title
 string dismiss_crash
 string finished_reading
 string no_text_shared
+string pause
+string paused
 string play
 string reading_aloud
 string ready_to_read
+string resume
 string share_crash
 string stop
 string stopped

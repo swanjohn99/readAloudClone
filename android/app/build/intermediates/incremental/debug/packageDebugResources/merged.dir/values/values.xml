@@ -10,9 +10,12 @@
     <string name="dismiss_crash">Dismiss</string>
     <string name="finished_reading">Finished reading</string>
     <string name="no_text_shared">Select text on your device, tap Share, and choose Read Aloud.</string>
+    <string name="pause">Pause</string>
+    <string name="paused">Paused</string>
     <string name="play">Play</string>
     <string name="reading_aloud">Reading aloud…</string>
     <string name="ready_to_read">Ready to read aloud</string>
+    <string name="resume">Resume</string>
     <string name="share_crash">Share</string>
     <string name="stop">Stop</string>
     <string name="stopped">Stopped</string>
