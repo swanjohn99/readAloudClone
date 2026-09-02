@@ -205,7 +205,10 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (!ttsReady || !canResume()) return
         isPaused = false
         isSpeaking = true
-        CrashReporter.breadcrumb(this, "speak.resume gen=$speakGeneration index=$chunkIndex/${queuedChunks.size}")
+        CrashReporter.breadcrumb(
+            this,
+            "speak.resume gen=$speakGeneration index=$chunkIndex offset=$chunkOffset/${queuedChunks.getOrNull(chunkIndex)?.text?.length}"
+        )
         updatePlaybackControls()
         speakCurrentChunk()
     }
