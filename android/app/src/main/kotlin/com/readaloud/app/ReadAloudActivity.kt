@@ -157,12 +157,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 onUi {
                     CrashReporter.breadcrumb(this@ReadAloudActivity, "tts.onDone id=$utteranceId last=$lastUtteranceId")
                     if (isPaused || utteranceId != lastUtteranceId) return@onUi
-                    chunkIndex += 1
-                    if (chunkIndex < queuedChunks.size) {
-                        scheduleNextChunk()
-                    } else {
-                        finishPlayback(getString(R.string.finished_reading))
-                    }
+                    advanceChunk()
                 }
             }
 
