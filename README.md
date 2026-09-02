@@ -14,7 +14,7 @@ Sideloadable Android app. Select text anywhere → **Share** → **Read Aloud** 
 2. Tap **Share**.
 3. Choose **Read Aloud**.
 4. Playback starts automatically via Android **TextToSpeech**.
-5. Use **Play** / **Stop** in the app to replay or cancel.
+5. Use **Play** / **Pause** in the app to replay or pause.
 
 Also works from the text-selection overflow menu (**Read aloud** / **Process text**) where supported.
 
