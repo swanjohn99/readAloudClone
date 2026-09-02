@@ -289,6 +289,10 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 continue
             }
             val spoken = chunk.text.substring(chunkOffset)
+            if (wordStart < chunkOffset) {
+                wordStart = chunkOffset
+                wordEnd = chunkOffset
+            }
             lastUtteranceId = utteranceId(chunkIndex, chunkOffset)
             CrashReporter.breadcrumb(
                 this,
