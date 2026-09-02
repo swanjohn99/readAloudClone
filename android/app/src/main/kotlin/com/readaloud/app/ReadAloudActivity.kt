@@ -212,6 +212,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (chunks.isEmpty()) return
 
         isPaused = false
+        isSpeaking = true
         speakGeneration += 1
         queuedChunks = chunks
         chunkIndex = 0
@@ -219,6 +220,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             this,
             "speak.start gen=$speakGeneration chunks=${chunks.size} chars=${text.length} max=$maxLength"
         )
+        updatePlaybackControls()
         speakCurrentChunk()
     }
 
