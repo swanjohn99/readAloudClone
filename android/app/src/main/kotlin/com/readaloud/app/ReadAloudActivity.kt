@@ -147,7 +147,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             override fun onError(utteranceId: String?) {
                 onUi {
                     CrashReporter.breadcrumb(this@ReadAloudActivity, "tts.onError id=$utteranceId")
-                    if (lastUtteranceId == null) return@onUi
+                    if (isPaused || lastUtteranceId == null) return@onUi
                     finishPlayback(getString(R.string.tts_error))
                 }
             }
