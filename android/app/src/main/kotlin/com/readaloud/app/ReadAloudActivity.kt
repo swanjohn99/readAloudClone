@@ -22,6 +22,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var ttsReady = false
     private var pendingText: String? = null
     private var isSpeaking = false
+    private var isPaused = false
     private var lastUtteranceId: String? = null
     private var speakGeneration = 0
     private var queuedChunks: List<String> = emptyList()
