@@ -285,10 +285,10 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun pausePlayback() {
         cancelNextChunk()
-        textToSpeech?.stop()
         lastUtteranceId = null
         isSpeaking = false
         isPaused = hasActivePlayback()
+        textToSpeech?.stop()
         CrashReporter.breadcrumb(this, "speak.pause index=$chunkIndex/${queuedChunks.size} paused=$isPaused")
         if (isDestroyed || isFinishing) return
         binding.statusText.text = if (isPaused) {
