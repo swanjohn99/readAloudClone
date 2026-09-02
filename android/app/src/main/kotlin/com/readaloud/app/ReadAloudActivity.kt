@@ -453,7 +453,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun updatePlaybackControls() {
-        val hasText = binding.sharedText.text?.isNotBlank() == true
+        val hasText = sourceText.isNotBlank()
         when {
             isSpeaking -> {
                 binding.playButton.isEnabled = true
