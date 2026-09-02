@@ -292,7 +292,8 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         private const val UTTERANCE_ID = "read_aloud_utterance"
-        private const val SAFE_CHUNK_CHARS = 2000
-        private const val NEXT_CHUNK_DELAY_MS = 80L
+        private const val SAFE_CHUNK_CHARS = 512
+        private const val INIT_SPEAK_DELAY_MS = 200L
+        private const val NEXT_CHUNK_DELAY_MS = 150L
     }
 }
