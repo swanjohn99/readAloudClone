@@ -9,6 +9,9 @@ import android.speech.tts.UtteranceProgressListener
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import com.readaloud.app.databinding.ActivityReadAloudBinding
 import java.util.Locale
 
