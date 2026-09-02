@@ -186,9 +186,10 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun resumePlayback() {
         if (!ttsReady || !canResume()) return
         isPaused = false
+        isSpeaking = true
         CrashReporter.breadcrumb(this, "speak.resume gen=$speakGeneration index=$chunkIndex/${queuedChunks.size}")
-        speakCurrentChunk()
         updatePlaybackControls()
+        speakCurrentChunk()
     }
 
     private fun speakCurrentText() {
