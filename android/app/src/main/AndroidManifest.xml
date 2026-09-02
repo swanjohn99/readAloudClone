@@ -13,7 +13,7 @@
         <activity
             android:name=".ReadAloudActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.ReadAloud">
 
             <intent-filter>
