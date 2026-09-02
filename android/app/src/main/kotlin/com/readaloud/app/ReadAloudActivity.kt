@@ -42,6 +42,8 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         binding.shareCrashButton.setOnClickListener { shareCrashReport() }
         binding.dismissCrashButton.setOnClickListener { dismissCrashReport() }
 
+        applyNavigationBarInset()
+
         showPendingCrashReport()
         handleIntent(intent)
     }
