@@ -522,3 +522,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         private const val NEXT_CHUNK_DELAY_MS = 150L
     }
 }
+
+private class PlayheadSpokenSpan(color: Int) : ForegroundColorSpan(color)
+
+private class PlayheadWordSpan(color: Int) : BackgroundColorSpan(color)
