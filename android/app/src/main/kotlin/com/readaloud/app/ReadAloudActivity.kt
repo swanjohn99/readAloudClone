@@ -275,23 +275,51 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun speakCurrentChunk() {
         val tts = textToSpeech ?: return
-        val chunk = queuedChunks.getOrNull(chunkIndex) ?: return
-        lastUtteranceId = utteranceId(chunkIndex)
-        CrashReporter.breadcrumb(
-            this,
-            "speak.chunk=$chunkIndex/${queuedChunks.size} len=${chunk.length} id=$lastUtteranceId"
-        )
-        val params = Bundle().apply {
-            putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, lastUtteranceId)
-        }
-        val code = tts.speak(chunk, TextToSpeech.QUEUE_FLUSH, params, lastUtteranceId)
-        CrashReporter.breadcrumb(this, "speak.return code=$code")
-        if (code != TextToSpeech.SUCCESS) {
-            finishPlayback(getString(R.string.tts_error))
+        while (true) {
+            val chunk = queuedChunks.getOrNull(chunkIndex)
+            if (chunk == null) {
+                finishPlayback(getString(R.string.finished_reading))
+                return
+            }
+            if (chunkOffset >= chunk.text.length) {
+                chunkOffset = 0
+                wordStart = 0
+                wordEnd = 0
+                chunkIndex += 1
+                continue
+            }
+            val spoken = chunk.text.substring(chunkOffset)
+            lastUtteranceId = utteranceId(chunkIndex, chunkOffset)
+            CrashReporter.breadcrumb(
+                this,
+                "speak.chunk=$chunkIndex/${queuedChunks.size} offset=$chunkOffset len=${spoken.length} id=$lastUtteranceId"
+            )
+            val params = Bundle().apply {
+                putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, lastUtteranceId)
+            }
+            val code = tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, params, lastUtteranceId)
+            CrashReporter.breadcrumb(this, "speak.return code=$code")
+            if (code != TextToSpeech.SUCCESS) {
+                finishPlayback(getString(R.string.tts_error))
+            }
+            return
         }
     }
 
-    private fun utteranceId(index: Int): String = "${UTTERANCE_ID}_${speakGeneration}_$index"
+    private fun utteranceId(index: Int, offset: Int): String =
+        "${UTTERANCE_ID}_${speakGeneration}_${index}_$offset"
+
+    private fun advanceChunk() {
+        chunkIndex += 1
+        chunkOffset = 0
+        wordStart = 0
+        wordEnd = 0
+        if (chunkIndex < queuedChunks.size) {
+            scheduleNextChunk()
+        } else {
+            finishPlayback(getString(R.string.finished_reading))
+        }
+    }
 
     private fun finishPlayback(status: String) {
         cancelNextChunk()
