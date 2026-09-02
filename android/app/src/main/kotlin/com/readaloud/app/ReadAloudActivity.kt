@@ -73,14 +73,14 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (sharedText.isNullOrBlank()) {
             binding.statusText.text = getString(R.string.no_text_shared)
             binding.sharedText.text = ""
-            binding.playButton.isEnabled = false
+            updatePlaybackControls()
             return
         }
 
         binding.sharedText.text = sharedText
         binding.statusText.text = getString(R.string.ready_to_read)
-        binding.playButton.isEnabled = true
         pendingText = sharedText
+        updatePlaybackControls()
         speakCurrentText()
     }
 
