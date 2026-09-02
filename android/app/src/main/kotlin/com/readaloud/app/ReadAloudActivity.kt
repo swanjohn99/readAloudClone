@@ -51,8 +51,21 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        stopSpeaking()
+        clearPlayback()
         handleIntent(intent)
+    }
+
+    private fun applyNavigationBarInset() {
+        val baseBottomMargin = (binding.buttonRow.layoutParams as? android.view.ViewGroup.MarginLayoutParams)
+            ?.bottomMargin ?: 0
+        ViewCompat.setOnApplyWindowInsetsListener(binding.buttonRow) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.updateLayoutParams<android.view.ViewGroup.MarginLayoutParams> {
+                bottomMargin = baseBottomMargin + bars.bottom
+            }
+            insets
+        }
+        ViewCompat.requestApplyInsets(binding.buttonRow)
     }
 
     private fun handleIntent(intent: Intent?) {
