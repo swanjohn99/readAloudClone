@@ -166,7 +166,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return
         }
 
-        val maxLength = min(
+        val maxLength = minOf(
             SAFE_CHUNK_CHARS,
             TextToSpeech.getMaxSpeechInputLength() / 2
         ).coerceAtLeast(1)
