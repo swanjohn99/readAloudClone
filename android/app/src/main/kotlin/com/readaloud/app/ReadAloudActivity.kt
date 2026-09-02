@@ -173,6 +173,25 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun onPlayClicked() {
+        if (canResume()) {
+            resumePlayback()
+        } else {
+            speakCurrentText()
+        }
+    }
+
+    private fun canResume(): Boolean =
+        isPaused && queuedChunks.isNotEmpty() && chunkIndex < queuedChunks.size
+
+    private fun resumePlayback() {
+        if (!ttsReady || !canResume()) return
+        isPaused = false
+        CrashReporter.breadcrumb(this, "speak.resume gen=$speakGeneration index=$chunkIndex/${queuedChunks.size}")
+        speakCurrentChunk()
+        updatePlaybackControls()
+    }
+
     private fun speakCurrentText() {
         val text = binding.sharedText.text?.toString()?.trim()
         if (text.isNullOrBlank()) return
