@@ -139,6 +139,17 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     isSpeaking = true
                     binding.statusText.text = getString(R.string.reading_aloud)
                     updatePlaybackControls()
+                    updatePlayheadHighlight()
+                }
+            }
+
+            override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
+                onUi {
+                    if (isPaused || utteranceId != lastUtteranceId) return@onUi
+                    val chunk = queuedChunks.getOrNull(chunkIndex) ?: return@onUi
+                    wordStart = (chunkOffset + start).coerceIn(0, chunk.text.length)
+                    wordEnd = (chunkOffset + end).coerceIn(wordStart, chunk.text.length)
+                    updatePlayheadHighlight()
                 }
             }
 
