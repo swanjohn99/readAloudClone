@@ -123,8 +123,8 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             override fun onStart(utteranceId: String?) {
                 onUi {
                     CrashReporter.breadcrumb(this@ReadAloudActivity, "tts.onStart id=$utteranceId")
+                    if (isPaused || utteranceId != lastUtteranceId) return@onUi
                     isSpeaking = true
-                    isPaused = false
                     binding.statusText.text = getString(R.string.reading_aloud)
                     updatePlaybackControls()
                 }
@@ -133,7 +133,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             override fun onDone(utteranceId: String?) {
                 onUi {
                     CrashReporter.breadcrumb(this@ReadAloudActivity, "tts.onDone id=$utteranceId last=$lastUtteranceId")
-                    if (utteranceId != lastUtteranceId) return@onUi
+                    if (isPaused || utteranceId != lastUtteranceId) return@onUi
                     chunkIndex += 1
                     if (chunkIndex < queuedChunks.size) {
                         scheduleNextChunk()
