@@ -141,7 +141,11 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         })
 
         ttsReady = true
-        pendingText?.let { speakText(it) }
+        val text = pendingText
+        pendingText = null
+        if (text != null) {
+            binding.root.postDelayed({ speakText(text) }, INIT_SPEAK_DELAY_MS)
+        }
     }
 
     private fun onUi(block: () -> Unit) {
