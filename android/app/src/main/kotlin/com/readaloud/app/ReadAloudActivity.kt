@@ -81,6 +81,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val sharedText = extractSharedText(intent)
         if (sharedText.isNullOrBlank()) {
             binding.statusText.text = getString(R.string.no_text_shared)
+            sourceText = ""
             binding.sharedText.text = ""
             updatePlaybackControls()
             return
