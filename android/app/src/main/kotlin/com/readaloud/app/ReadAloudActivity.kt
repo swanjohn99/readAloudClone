@@ -316,19 +316,19 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val hasText = binding.sharedText.text?.isNotBlank() == true
         when {
             isSpeaking -> {
-                binding.playButton.isEnabled = false
-                binding.playButton.contentDescription = getString(R.string.play)
-                binding.stopButton.visibility = View.VISIBLE
+                binding.playButton.isEnabled = true
+                binding.playButton.setIconResource(R.drawable.ic_pause)
+                binding.playButton.contentDescription = getString(R.string.pause)
             }
             isPaused && hasActivePlayback() -> {
                 binding.playButton.isEnabled = true
+                binding.playButton.setIconResource(R.drawable.ic_play)
                 binding.playButton.contentDescription = getString(R.string.resume)
-                binding.stopButton.visibility = View.GONE
             }
             else -> {
                 binding.playButton.isEnabled = hasText
+                binding.playButton.setIconResource(R.drawable.ic_play)
                 binding.playButton.contentDescription = getString(R.string.play)
-                binding.stopButton.visibility = View.GONE
             }
         }
     }
