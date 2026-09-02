@@ -1,0 +1,288 @@
+package com.readaloud.app
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.os.Bundle
+import kotlin.math.min
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.view.View
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.readaloud.app.databinding.ActivityReadAloudBinding
+import java.util.Locale
+
+class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
+
+    private lateinit var binding: ActivityReadAloudBinding
+    private var textToSpeech: TextToSpeech? = null
+    private var ttsReady = false
+    private var pendingText: String? = null
+    private var isSpeaking = false
+    private var lastUtteranceId: String? = null
+    private var speakGeneration = 0
+    private var queuedChunks: List<String> = emptyList()
+    private var chunkIndex = 0
+    private var nextChunkRunnable: Runnable? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityReadAloudBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        textToSpeech = TextToSpeech(this, this)
+
+        binding.playButton.setOnClickListener { speakCurrentText() }
+        binding.stopButton.setOnClickListener { stopSpeaking() }
+        binding.copyCrashButton.setOnClickListener { copyCrashReport() }
+        binding.shareCrashButton.setOnClickListener { shareCrashReport() }
+        binding.dismissCrashButton.setOnClickListener { dismissCrashReport() }
+
+        showPendingCrashReport()
+        handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        stopSpeaking()
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        val sharedText = extractSharedText(intent)
+        if (sharedText.isNullOrBlank()) {
+            binding.statusText.text = getString(R.string.no_text_shared)
+            binding.sharedText.text = ""
+            binding.playButton.isEnabled = false
+            return
+        }
+
+        binding.sharedText.text = sharedText
+        binding.statusText.text = getString(R.string.ready_to_read)
+        binding.playButton.isEnabled = true
+        pendingText = sharedText
+        speakCurrentText()
+    }
+
+    private fun extractSharedText(intent: Intent?): String? {
+        if (intent == null) return null
+
+        return when (intent.action) {
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_PROCESS_TEXT -> {
+                intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+                    ?: intent.getStringExtra(Intent.EXTRA_TEXT)
+            }
+            else -> null
+        }
+    }
+
+    override fun onInit(status: Int) {
+        runOnUiThread {
+            if (isDestroyed || isFinishing) return@runOnUiThread
+            configureTts(status)
+        }
+    }
+
+    private fun configureTts(status: Int) {
+        CrashReporter.breadcrumb(this, "tts.onInit status=$status")
+        if (status != TextToSpeech.SUCCESS) {
+            binding.statusText.text = getString(R.string.tts_init_failed)
+            binding.playButton.isEnabled = false
+            return
+        }
+
+        val result = textToSpeech?.setLanguage(Locale.getDefault())
+        CrashReporter.breadcrumb(this, "tts.setLanguage result=$result")
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            binding.statusText.text = getString(R.string.tts_language_unsupported)
+            binding.playButton.isEnabled = false
+            return
+        }
+
+        textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                onUi {
+                    CrashReporter.breadcrumb(this@ReadAloudActivity, "tts.onStart id=$utteranceId")
+                    isSpeaking = true
+                    binding.statusText.text = getString(R.string.reading_aloud)
+                    binding.playButton.isEnabled = false
+                    binding.stopButton.visibility = View.VISIBLE
+                }
+            }
+
+            override fun onDone(utteranceId: String?) {
+                onUi {
+                    CrashReporter.breadcrumb(this@ReadAloudActivity, "tts.onDone id=$utteranceId last=$lastUtteranceId")
+                    if (utteranceId != lastUtteranceId) return@onUi
+                    chunkIndex += 1
+                    if (chunkIndex < queuedChunks.size) {
+                        scheduleNextChunk()
+                    } else {
+                        finishPlayback(getString(R.string.finished_reading))
+                    }
+                }
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                onUi {
+                    CrashReporter.breadcrumb(this@ReadAloudActivity, "tts.onError id=$utteranceId")
+                    if (lastUtteranceId == null) return@onUi
+                    finishPlayback(getString(R.string.tts_error))
+                }
+            }
+
+            override fun onError(utteranceId: String?, errorCode: Int) {
+                onError(utteranceId)
+            }
+        })
+
+        ttsReady = true
+        pendingText?.let { speakText(it) }
+    }
+
+    private fun onUi(block: () -> Unit) {
+        runOnUiThread {
+            if (isDestroyed || isFinishing) return@runOnUiThread
+            block()
+        }
+    }
+
+    private fun speakCurrentText() {
+        val text = binding.sharedText.text?.toString()?.trim()
+        if (text.isNullOrBlank()) return
+        speakText(text)
+    }
+
+    private fun speakText(text: String) {
+        if (!ttsReady) {
+            pendingText = text
+            return
+        }
+
+        val maxLength = minOf(SAFE_CHUNK_CHARS, TextToSpeech.getMaxSpeechInputLength()).coerceAtLeast(1)
+        val chunks = TtsTextChunker.chunk(text, maxLength)
+        if (chunks.isEmpty()) return
+
+        speakGeneration += 1
+        queuedChunks = chunks
+        chunkIndex = 0
+        CrashReporter.breadcrumb(
+            this,
+            "speak.start gen=$speakGeneration chunks=${chunks.size} chars=${text.length} max=$maxLength"
+        )
+        speakCurrentChunk()
+    }
+
+    private fun scheduleNextChunk() {
+        cancelNextChunk()
+        val generation = speakGeneration
+        val index = chunkIndex
+        val runnable = Runnable {
+            if (isDestroyed || isFinishing) return@Runnable
+            if (generation != speakGeneration || index != chunkIndex) return@Runnable
+            if (textToSpeech == null) return@Runnable
+            speakCurrentChunk()
+        }
+        nextChunkRunnable = runnable
+        CrashReporter.breadcrumb(this, "speak.scheduleNext index=$index/${queuedChunks.size} delay=${NEXT_CHUNK_DELAY_MS}")
+        binding.root.postDelayed(runnable, NEXT_CHUNK_DELAY_MS)
+    }
+
+    private fun cancelNextChunk() {
+        nextChunkRunnable?.let { runnable ->
+            if (::binding.isInitialized) {
+                binding.root.removeCallbacks(runnable)
+            }
+        }
+        nextChunkRunnable = null
+    }
+
+    private fun speakCurrentChunk() {
+        val tts = textToSpeech ?: return
+        val chunk = queuedChunks.getOrNull(chunkIndex) ?: return
+        lastUtteranceId = utteranceId(chunkIndex)
+        CrashReporter.breadcrumb(
+            this,
+            "speak.chunk=$chunkIndex/${queuedChunks.size} len=${chunk.length} id=$lastUtteranceId"
+        )
+        val code = tts.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, lastUtteranceId)
+        CrashReporter.breadcrumb(this, "speak.return code=$code")
+        if (code != TextToSpeech.SUCCESS) {
+            finishPlayback(getString(R.string.tts_error))
+        }
+    }
+
+    private fun utteranceId(index: Int): String = "${UTTERANCE_ID}_${speakGeneration}_$index"
+
+    private fun finishPlayback(status: String) {
+        cancelNextChunk()
+        lastUtteranceId = null
+        queuedChunks = emptyList()
+        chunkIndex = 0
+        isSpeaking = false
+        CrashReporter.breadcrumb(this, "speak.finish status=$status")
+        CrashReporter.clearBreadcrumbs(this)
+        if (isDestroyed || isFinishing) return
+        binding.statusText.text = status
+        binding.playButton.isEnabled = binding.sharedText.text?.isNotBlank() == true
+        binding.stopButton.visibility = View.GONE
+    }
+
+    private fun stopSpeaking() {
+        cancelNextChunk()
+        textToSpeech?.stop()
+        finishPlayback(getString(R.string.stopped))
+    }
+
+    private fun showPendingCrashReport() {
+        val report = (application as? ReadAloudApp)?.pendingCrashReport ?: return
+        binding.crashPanel.visibility = View.VISIBLE
+        binding.crashText.text = report
+        binding.statusText.text = getString(R.string.crash_title)
+    }
+
+    private fun crashReportText(): String = binding.crashText.text?.toString().orEmpty()
+
+    private fun copyCrashReport() {
+        val report = crashReportText()
+        if (report.isBlank()) return
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("Read Aloud crash", report))
+        Toast.makeText(this, R.string.crash_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun shareCrashReport() {
+        val report = crashReportText()
+        if (report.isBlank()) return
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "Read Aloud crash")
+            putExtra(Intent.EXTRA_TEXT, report)
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.share_crash)))
+    }
+
+    private fun dismissCrashReport() {
+        binding.crashPanel.visibility = View.GONE
+        binding.crashText.text = ""
+        (application as? ReadAloudApp)?.clearPendingCrashReport()
+    }
+
+    override fun onDestroy() {
+        cancelNextChunk()
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val UTTERANCE_ID = "read_aloud_utterance"
+        private const val SAFE_CHUNK_CHARS = 2000
+        private const val NEXT_CHUNK_DELAY_MS = 80L
+    }
+}

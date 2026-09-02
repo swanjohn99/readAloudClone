@@ -1,0 +1,37 @@
+R_DEF: Internal format may change without notice
+local
+color on_primary
+color primary
+color primary_container
+drawable ic_launcher_foreground
+id buttonRow
+id copyCrashButton
+id crashPanel
+id crashText
+id dismissCrashButton
+id playButton
+id shareCrashButton
+id sharedText
+id statusText
+id stopButton
+id textScroll
+layout activity_read_aloud
+mipmap ic_launcher
+mipmap ic_launcher_round
+string app_name
+string copy_crash
+string crash_copied
+string crash_title
+string dismiss_crash
+string finished_reading
+string no_text_shared
+string play
+string reading_aloud
+string ready_to_read
+string share_crash
+string stop
+string stopped
+string tts_error
+string tts_init_failed
+string tts_language_unsupported
+style Theme.ReadAloud

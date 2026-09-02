@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Read Aloud</string>
+    <string name="ready_to_read">Ready to read aloud</string>
+    <string name="reading_aloud">Reading aloud…</string>
+    <string name="finished_reading">Finished reading</string>
+    <string name="stopped">Stopped</string>
+    <string name="no_text_shared">Select text on your device, tap Share, and choose Read Aloud.</string>
+    <string name="tts_init_failed">Text-to-speech failed to initialize</string>
+    <string name="tts_language_unsupported">Text-to-speech language not supported on this device</string>
+    <string name="tts_error">Error while reading aloud</string>
+    <string name="play">Play</string>
+    <string name="stop">Stop</string>
+    <string name="crash_title">Last crash — copy and send this</string>
+    <string name="copy_crash">Copy</string>
+    <string name="share_crash">Share</string>
+    <string name="dismiss_crash">Dismiss</string>
+    <string name="crash_copied">Crash report copied</string>
+</resources>
