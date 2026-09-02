@@ -373,12 +373,91 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         lastUtteranceId = null
         queuedChunks = emptyList()
         chunkIndex = 0
+        chunkOffset = 0
+        wordStart = 0
+        wordEnd = 0
         isSpeaking = false
         isPaused = false
+        clearPlayheadHighlight()
     }
 
-    private fun hasActivePlayback(): Boolean =
-        queuedChunks.isNotEmpty() && chunkIndex < queuedChunks.size
+    private fun hasActivePlayback(): Boolean {
+        if (queuedChunks.isEmpty()) return false
+        for (i in chunkIndex until queuedChunks.size) {
+            val start = if (i == chunkIndex) chunkOffset else 0
+            if (start < queuedChunks[i].text.length) return true
+        }
+        return false
+    }
+
+    private fun updatePlayheadHighlight() {
+        if (sourceText.isEmpty() || queuedChunks.isEmpty()) {
+            clearPlayheadHighlight()
+            return
+        }
+        val chunk = queuedChunks.getOrNull(chunkIndex) ?: return
+        val start = (chunk.originStart + wordStart).coerceIn(0, sourceText.length)
+        val end = (chunk.originStart + wordEnd).coerceIn(start, sourceText.length)
+        val spannable = SpannableString(sourceText)
+        if (start > 0) {
+            spannable.setSpan(
+                PlayheadSpokenSpan(spokenTextColor()),
+                0,
+                start,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        val wordTo = if (end > start) end else (start + 1).coerceAtMost(sourceText.length)
+        if (wordTo > start) {
+            spannable.setSpan(
+                PlayheadWordSpan(playheadColor()),
+                start,
+                wordTo,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        val scrollY = binding.textScroll.scrollY
+        binding.sharedText.text = spannable
+        binding.textScroll.scrollTo(0, scrollY)
+        scrollPlayheadIntoView(start)
+    }
+
+    private fun clearPlayheadHighlight() {
+        if (!::binding.isInitialized) return
+        if (sourceText.isEmpty()) return
+        if (binding.sharedText.text?.toString() == sourceText &&
+            binding.sharedText.text?.getSpans(0, sourceText.length, PlayheadSpokenSpan::class.java)?.isEmpty() == true &&
+            binding.sharedText.text?.getSpans(0, sourceText.length, PlayheadWordSpan::class.java)?.isEmpty() == true
+        ) {
+            return
+        }
+        binding.sharedText.text = sourceText
+    }
+
+    private fun CharSequence.getSpans(start: Int, end: Int, type: Class<*>): Array<*> =
+        (this as? Spannable)?.javaClass?.let {
+            (this as Spannable).getSpans(start, end, type as Class<Any>)
+        } ?: emptyArray<Any>()
+
+    private fun spokenTextColor(): Int =
+        MaterialColors.getColor(binding.sharedText, com.google.android.material.R.attr.colorOnSurfaceVariant)
+
+    private fun playheadColor(): Int =
+        MaterialColors.getColor(binding.sharedText, com.google.android.material.R.attr.colorPrimaryContainer)
+
+    private fun scrollPlayheadIntoView(offset: Int) {
+        val textView = binding.sharedText
+        val layout = textView.layout ?: return
+        val line = layout.getLineForOffset(offset.coerceIn(0, sourceText.length))
+        val y = textView.paddingTop + layout.getLineTop(line)
+        val scroll = binding.textScroll
+        val top = scroll.scrollY
+        val bottom = top + scroll.height
+        val lineBottom = textView.paddingTop + layout.getLineBottom(line)
+        if (y < top || lineBottom > bottom) {
+            scroll.smoothScrollTo(0, (y - scroll.height / 3).coerceAtLeast(0))
+        }
+    }
 
     private fun updatePlaybackControls() {
         val hasText = binding.sharedText.text?.isNotBlank() == true
