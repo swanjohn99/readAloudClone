@@ -37,7 +37,6 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         textToSpeech = TextToSpeech(this, this)
 
         binding.playButton.setOnClickListener { onPlayClicked() }
-        binding.stopButton.setOnClickListener { pausePlayback() }
         binding.copyCrashButton.setOnClickListener { copyCrashReport() }
         binding.shareCrashButton.setOnClickListener { shareCrashReport() }
         binding.dismissCrashButton.setOnClickListener { dismissCrashReport() }
