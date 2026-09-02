@@ -237,6 +237,9 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         speakGeneration += 1
         queuedChunks = chunks
         chunkIndex = 0
+        chunkOffset = 0
+        wordStart = 0
+        wordEnd = 0
         CrashReporter.breadcrumb(
             this,
             "speak.start gen=$speakGeneration chunks=${chunks.size} chars=${text.length} max=$maxLength"
