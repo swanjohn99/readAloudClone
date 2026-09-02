@@ -438,9 +438,11 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         MaterialColors.getColor(binding.sharedText, com.google.android.material.R.attr.colorPrimaryContainer)
 
     private fun scrollPlayheadIntoView(offset: Int) {
+        if (isDestroyed || isFinishing || sourceText.isEmpty()) return
         val textView = binding.sharedText
         val layout = textView.layout ?: return
-        val line = layout.getLineForOffset(offset.coerceIn(0, sourceText.length))
+        val clamped = offset.coerceIn(0, sourceText.length)
+        val line = layout.getLineForOffset(clamped)
         val y = textView.paddingTop + layout.getLineTop(line)
         val scroll = binding.textScroll
         val top = scroll.scrollY
