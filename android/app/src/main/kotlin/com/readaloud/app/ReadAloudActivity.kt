@@ -198,8 +198,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun canResume(): Boolean =
-        isPaused && queuedChunks.isNotEmpty() && chunkIndex < queuedChunks.size
+    private fun canResume(): Boolean = isPaused && hasActivePlayback()
 
     private fun resumePlayback() {
         if (!ttsReady || !canResume()) return
