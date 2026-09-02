@@ -125,9 +125,9 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 onUi {
                     CrashReporter.breadcrumb(this@ReadAloudActivity, "tts.onStart id=$utteranceId")
                     isSpeaking = true
+                    isPaused = false
                     binding.statusText.text = getString(R.string.reading_aloud)
-                    binding.playButton.isEnabled = false
-                    binding.stopButton.visibility = View.VISIBLE
+                    updatePlaybackControls()
                 }
             }
 
