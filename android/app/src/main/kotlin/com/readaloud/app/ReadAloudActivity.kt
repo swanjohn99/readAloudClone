@@ -173,10 +173,10 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun onPlayClicked() {
-        if (canResume()) {
-            resumePlayback()
-        } else {
-            speakCurrentText()
+        when {
+            isSpeaking -> pausePlayback()
+            canResume() -> resumePlayback()
+            else -> speakCurrentText()
         }
     }
 
