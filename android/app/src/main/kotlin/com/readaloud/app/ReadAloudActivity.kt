@@ -31,8 +31,12 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var isPaused = false
     private var lastUtteranceId: String? = null
     private var speakGeneration = 0
-    private var queuedChunks: List<String> = emptyList()
+    private var queuedChunks: List<TtsChunk> = emptyList()
     private var chunkIndex = 0
+    private var chunkOffset = 0
+    private var wordStart = 0
+    private var wordEnd = 0
+    private var sourceText: String = ""
     private var nextChunkRunnable: Runnable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
