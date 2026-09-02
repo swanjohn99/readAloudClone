@@ -10,6 +10,7 @@
     <string name="tts_language_unsupported">Text-to-speech language not supported on this device</string>
     <string name="tts_error">Error while reading aloud</string>
     <string name="play">Play</string>
+    <string name="pause">Pause</string>
     <string name="resume">Resume</string>
     <string name="stop">Stop</string>
     <string name="paused">Paused</string>
