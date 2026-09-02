@@ -423,25 +423,14 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val scrollY = binding.textScroll.scrollY
         binding.sharedText.text = spannable
         binding.textScroll.scrollTo(0, scrollY)
-        scrollPlayheadIntoView(start)
+        binding.sharedText.post { scrollPlayheadIntoView(start) }
     }
 
     private fun clearPlayheadHighlight() {
         if (!::binding.isInitialized) return
         if (sourceText.isEmpty()) return
-        if (binding.sharedText.text?.toString() == sourceText &&
-            binding.sharedText.text?.getSpans(0, sourceText.length, PlayheadSpokenSpan::class.java)?.isEmpty() == true &&
-            binding.sharedText.text?.getSpans(0, sourceText.length, PlayheadWordSpan::class.java)?.isEmpty() == true
-        ) {
-            return
-        }
         binding.sharedText.text = sourceText
     }
-
-    private fun CharSequence.getSpans(start: Int, end: Int, type: Class<*>): Array<*> =
-        (this as? Spannable)?.javaClass?.let {
-            (this as Spannable).getSpans(start, end, type as Class<Any>)
-        } ?: emptyArray<Any>()
 
     private fun spokenTextColor(): Int =
         MaterialColors.getColor(binding.sharedText, com.google.android.material.R.attr.colorOnSurfaceVariant)
