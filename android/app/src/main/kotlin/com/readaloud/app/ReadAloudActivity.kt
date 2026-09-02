@@ -422,7 +422,10 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val scrollY = binding.textScroll.scrollY
         binding.sharedText.text = spannable
         binding.textScroll.scrollTo(0, scrollY)
-        binding.sharedText.post { scrollPlayheadIntoView(start) }
+        binding.sharedText.post {
+            if (isDestroyed || isFinishing) return@post
+            scrollPlayheadIntoView(start)
+        }
     }
 
     private fun clearPlayheadHighlight() {
