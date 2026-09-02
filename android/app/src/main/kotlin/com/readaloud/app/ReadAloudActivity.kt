@@ -341,18 +341,30 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun pausePlayback() {
         cancelNextChunk()
+        commitPlayhead()
         lastUtteranceId = null
         isSpeaking = false
         isPaused = hasActivePlayback()
         textToSpeech?.stop()
-        CrashReporter.breadcrumb(this, "speak.pause index=$chunkIndex/${queuedChunks.size} paused=$isPaused")
+        CrashReporter.breadcrumb(
+            this,
+            "speak.pause index=$chunkIndex offset=$chunkOffset/${queuedChunks.getOrNull(chunkIndex)?.text?.length} paused=$isPaused"
+        )
         if (isDestroyed || isFinishing) return
         binding.statusText.text = if (isPaused) {
             getString(R.string.paused)
         } else {
             getString(R.string.stopped)
         }
+        updatePlayheadHighlight()
         updatePlaybackControls()
+    }
+
+    private fun commitPlayhead() {
+        val chunk = queuedChunks.getOrNull(chunkIndex) ?: return
+        chunkOffset = wordStart.coerceIn(0, chunk.text.length)
+        wordStart = chunkOffset
+        wordEnd = wordEnd.coerceIn(chunkOffset, chunk.text.length)
     }
 
     private fun clearPlayback() {
