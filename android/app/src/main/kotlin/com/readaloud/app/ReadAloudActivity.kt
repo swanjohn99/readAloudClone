@@ -230,6 +230,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val index = chunkIndex
         val runnable = Runnable {
             if (isDestroyed || isFinishing) return@Runnable
+            if (isPaused) return@Runnable
             if (generation != speakGeneration || index != chunkIndex) return@Runnable
             if (textToSpeech == null) return@Runnable
             speakCurrentChunk()
