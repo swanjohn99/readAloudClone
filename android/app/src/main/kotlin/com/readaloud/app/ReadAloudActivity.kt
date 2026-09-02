@@ -326,12 +326,16 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         lastUtteranceId = null
         queuedChunks = emptyList()
         chunkIndex = 0
+        chunkOffset = 0
+        wordStart = 0
+        wordEnd = 0
         isSpeaking = false
         isPaused = false
         CrashReporter.breadcrumb(this, "speak.finish status=$status")
         CrashReporter.clearBreadcrumbs(this)
         if (isDestroyed || isFinishing) return
         binding.statusText.text = status
+        clearPlayheadHighlight()
         updatePlaybackControls()
     }
 
