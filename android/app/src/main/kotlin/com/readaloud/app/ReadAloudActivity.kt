@@ -216,7 +216,10 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             this,
             "speak.chunk=$chunkIndex/${queuedChunks.size} len=${chunk.length} id=$lastUtteranceId"
         )
-        val code = tts.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, lastUtteranceId)
+        val params = Bundle().apply {
+            putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, lastUtteranceId)
+        }
+        val code = tts.speak(chunk, TextToSpeech.QUEUE_FLUSH, params, lastUtteranceId)
         CrashReporter.breadcrumb(this, "speak.return code=$code")
         if (code != TextToSpeech.SUCCESS) {
             finishPlayback(getString(R.string.tts_error))
