@@ -87,6 +87,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return
         }
 
+        sourceText = sharedText
         binding.sharedText.text = sharedText
         binding.statusText.text = getString(R.string.ready_to_read)
         pendingText = sharedText
