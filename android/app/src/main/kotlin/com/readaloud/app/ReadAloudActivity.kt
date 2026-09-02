@@ -214,8 +214,8 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun speakCurrentText() {
-        val text = binding.sharedText.text?.toString()?.trim()
-        if (text.isNullOrBlank()) return
+        val text = sourceText.ifBlank { binding.sharedText.text?.toString().orEmpty() }.trim()
+        if (text.isBlank()) return
         speakText(text)
     }
 
