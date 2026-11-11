@@ -1,0 +1,82 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readaloud-sideload
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      # Debug APKs also need the same signing certificate for in-place upgrades.
+      # This cache is for development builds only, not production signing.
+      - name: Restore sideload debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: readaloud-debug-keystore-v1
+
+      - name: Create debug signing key if missing
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build sideloadable APK
+        working-directory: android
+        run: bash ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ReadAloud.apk
+
+      - name: Save APK as Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReadAloud-Android-APK
+          path: ReadAloud.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or update stable sideload release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if ! gh release view sideload >/dev/null 2>&1; then
+            gh release create sideload \
+              --target "$GITHUB_SHA" \
+              --title "Read Aloud - Android Sideload APK" \
+              --notes "Development/debug APK for direct installation on Android. Download ReadAloud.apk under Assets. This asset is replaced by each successful master build." \
+              --prerelease
+          fi
+          gh release upload sideload ReadAloud.apk --clobber
