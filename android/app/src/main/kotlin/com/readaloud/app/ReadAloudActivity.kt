@@ -86,12 +86,50 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return
         }
 
-        sourceText = sharedText
-        binding.sharedText.text = sharedText
+        val readableText = shortenUrls(sharedText)
+        sourceText = readableText
+        binding.sharedText.text = readableText
         binding.statusText.text = getString(R.string.ready_to_read)
-        pendingText = sharedText
+        pendingText = readableText
         updatePlaybackControls()
         speakCurrentText()
+    }
+
+
+    /**
+     * Replace URLs in shared text with their registrable website name for reading aloud.
+     * Keep ordinary prose unchanged and remove subdomains, paths, and query strings.
+     */
+    private fun shortenUrls(text: String): String {
+        val urlPattern = Regex("""(?i)\\b(?:https?://|www\\.)[^\\s<>"']+""")
+        return urlPattern.replace(text) { match ->
+            val raw = match.value
+            val trimmed = raw.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '}')
+            val punctuation = raw.substring(trimmed.length)
+            val host = try {
+                java.net.URI(if (trimmed.startsWith("www.", ignoreCase = true)) "https://$trimmed" else trimmed)
+                    .host?.lowercase(Locale.ROOT)
+            } catch (_: Exception) {
+                null
+            }
+            if (host.isNullOrBlank()) {
+                raw
+            } else {
+                val labels = host.removeSuffix(".").split('.')
+                val domain = if (labels.size <= 2) {
+                    host
+                } else {
+                    // Common two-part country-code suffixes (e.g., example.co.uk).
+                    val suffix = labels.takeLast(2).joinToString(".")
+                    val domainLabels = if (suffix in setOf(
+                        "co.uk", "org.uk", "gov.uk", "ac.uk", "com.au", "net.au",
+                        "org.au", "co.nz", "co.jp", "co.in", "com.br", "com.mx"
+                    )) 3 else 2
+                    labels.takeLast(domainLabels).joinToString(".")
+                }
+                domain + punctuation
+            }
+        }
     }
 
     private fun extractSharedText(intent: Intent?): String? {
