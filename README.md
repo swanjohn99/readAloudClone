@@ -4,9 +4,13 @@ Sideloadable Android app. Select text anywhere → **Share** → **Read Aloud** 
 
 ## Install (sideload)
 
-1. Copy `ReadAloud.apk` to your phone (or build it — see below).
+1. On your Android phone, open the [latest sideload APK release](https://github.com/swanjohn99/readAloudClone/releases/tag/sideload) in GitHub or your browser. Under **Assets**, download **ReadAloud.apk**. (The `ReadAloud.apk` file in the repository root is an older, manually added copy and is not automatically updated.)
 2. Enable **Install unknown apps** for your file manager/browser.
 3. Open the APK and install.
+
+**Direct download:** [ReadAloud.apk](https://github.com/swanjohn99/readAloudClone/releases/download/sideload/ReadAloud.apk) (requires access to this private repository). If the GitHub app does not download the file, open the release page in your mobile browser and tap the APK under Assets.
+
+The APK is a development/debug build intended only for sideloading. GitHub Actions updates the same release asset whenever `master` changes; you can also rebuild from **Actions → Build Android APK → Run workflow**. Installing a newer APK over the previous build should keep app data as long as the cached debug signing key remains available. If that key is lost, Android will require uninstalling the previous build before installing the new APK.
 
 ## Use
 
