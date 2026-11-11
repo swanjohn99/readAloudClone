@@ -101,7 +101,7 @@ class ReadAloudActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
      * Keep ordinary prose unchanged and remove subdomains, paths, and query strings.
      */
     private fun shortenUrls(text: String): String {
-        val urlPattern = Regex("""(?i)\\b(?:https?://|www\\.)[^\\s<>"']+""")
+        val urlPattern = Regex("""(?i)\b(?:https?://|www\.)[^\s<>"']+""")
         return urlPattern.replace(text) { match ->
             val raw = match.value
             val trimmed = raw.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '}')
